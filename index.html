@@ -337,7 +337,7 @@ const TYPE={
   capital:{rate:1.0, cap:160,max:200,def:4, label:'STRONGPOINT'},
 };
 // defence multiplier: each defender is worth `def` attackers. Militia dig in less well.
-const UNREST=10;           // seconds a freshly captured sector stays unsettled
+const UNREST=5;            // seconds a freshly captured sector stays unsettled
 const unrest=c=>c.owner>0&&c.unrestUntil>G.time;
 // core: sectors touching their own faction's strongpoint
 const isCore=c=>c.owner>0&&c.type!=='capital'&&c.nbrs.some(j=>{const n=G.cells[j];return n.type==='capital'&&n.owner===c.owner;});
