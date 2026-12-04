@@ -2,7 +2,10 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>FRONTLINE · 战术沙盘</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -16,7 +19,9 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--g);
   font-family:'Share Tech Mono',ui-monospace,Menlo,Consolas,monospace;
   user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.touch{display:none!important}
 #map{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair;touch-action:none}
 #map.own{cursor:pointer}
 #map.pan{cursor:grabbing}
@@ -182,6 +187,62 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row button.left{margin-right:auto}
 body.titling .hud,body.titling .card,body.titling #leaders{visibility:hidden}
 
+/* ---------- touch + small screens ---------- */
+.hint .tch{display:none}
+@media (pointer:coarse){
+  .touch{display:inline-block!important}
+  #title .press{display:none}
+  .hint .desk{display:none} .hint .tch{display:inline}
+  .ctrl button,.ratio button{min-height:30px;padding:4px 9px}
+  #b-fit{min-width:34px}
+}
+#hud-tl{left:max(16px,env(safe-area-inset-left))} #hud-tr{right:max(16px,env(safe-area-inset-right))}
+#hud-b{bottom:max(14px,env(safe-area-inset-bottom))}
+.panel{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain}
+#tut video{max-height:calc(100dvh - 130px);object-fit:contain}
+@media (max-width:900px),(max-height:520px){
+  .card,#leaders{display:none}
+  #hud-tl{top:8px;width:min(230px,40vw);font-size:9.5px;line-height:1.35}
+  #hud-tl .ttl{font-size:11px;letter-spacing:1px}
+  #hud-tl .meta{margin-bottom:3px}
+  #log div:nth-child(n+4){display:none}
+  #hud-tr{top:8px;width:min(230px,44vw);font-size:10px}
+  .fr{grid-template-columns:30px 1fr 30px 38px;gap:4px;margin-bottom:2px}
+  .ud{margin:-1px 0 3px 34px;font-size:9px}
+  .ctrl{flex-wrap:wrap;gap:4px;margin-top:5px}
+  .ctrl button,.ratio button{font-size:10px;letter-spacing:0;padding:3px 6px}
+  #hud-b{bottom:max(6px,env(safe-area-inset-bottom))}
+  .ratio{margin-bottom:3px;flex-wrap:wrap;justify-content:center}
+  .ratio span{display:none}
+  .hint{font-size:9.5px;line-height:1.35}
+  #paused{bottom:70px}
+  #toast{font-size:12px;letter-spacing:1px;top:16%;white-space:nowrap}
+  #tip{font-size:10px;min-width:0}
+  .panel{padding:14px 16px}
+  .how{font-size:11px;line-height:1.6}
+}
+@media (max-height:520px){
+  #title h1{font-size:clamp(40px,9vh,64px);margin:4px 0 2px}
+  #title .sub{font-size:13px;letter-spacing:5px}
+  #title .tbtns{margin:14px 0 10px;gap:8px}
+  #title .tbtns button{padding:8px 0;font-size:14px}
+  #title .press{display:none}
+  #title .studio{bottom:8px} #title .studio img{height:26px}
+  .panel h1{font-size:30px;letter-spacing:6px}
+  .facs{display:none}
+  .stats{margin:8px 0}
+  .stats b{font-size:16px}
+}
+@media (max-width:520px){
+  #title h1{font-size:12.5vw;letter-spacing:.1em;padding-left:.1em}
+  #title .tbtns button{width:min(280px,80vw)}
+  #title .sub{letter-spacing:4px}
+  .diff{flex-wrap:wrap}
+  .row{flex-wrap:wrap;justify-content:center}
+  .row button.left{margin-right:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+
 @media (max-width:1100px){
   .card{width:250px}.c-portrait{height:96px}.c-desig{font-size:12px}.c-body{grid-template-columns:1fr 70px}
   .slot-T{left:calc(50% - 125px)}
@@ -220,10 +281,11 @@ body.titling .hud,body.titling .card,body.titling #leaders{visibility:hidden}
 </div>
 
 <div id="hud-b" class="hud">
-  <div class="ratio"><span>DEPLOY RATIO 派兵比例</span>
+  <div class="ratio"><span>DEPLOY RATIO <b class="lbl">派兵比例</b></span>
     <button data-r="0.25">1·25%</button><button data-r="0.5" class="on">2·50%</button><button data-r="0.75">3·75%</button><button data-r="1">4·ALL</button>
+    <button id="b-move" class="touch" title="在己方区域之间运兵">⇄ 调兵</button>
   </div>
-  <div class="hint">左键选中己方区域 → 再点敌方/中立区域进攻 · 拖拽也能派兵 · 右键 或 Shift+点击 己方区域 = 调兵增援 · 滚轮缩放 · 拖空白处平移 · 空格暂停 · H 隐藏情报卡</div>
+  <div class="hint"><span class="desk">左键选中己方区域 → 再点敌方/中立区域进攻 · 拖拽也能派兵 · 右键 或 Shift+点击 己方区域 = 调兵增援 · 滚轮缩放 · 拖空白处平移 · 空格暂停 · H 隐藏情报卡</span><span class="tch">点己方区域 → 点目标进攻 · 也可直接拖过去 · ⇄ 调兵：在己方区域间运兵 · 双指缩放 · 拖空白处平移</span></div>
 </div>
 
 <div id="tip"></div>
@@ -635,8 +697,9 @@ function newGame(seed){
     sel:null,hover:null,drag:null,ratio:G?G.ratio:.5,shift:false,
     ai:[0,0,2+Math.random()*2,2.5+Math.random()*2],
     dead:[false,false,false,false],stats:{captured:0,lost:0,sent:0,killed:0},
-    dirtyTerr:true,endCheck:0,
+    dirtyTerr:true,endCheck:0,moveMode:false,
   });
+  $('#b-move')?.classList.remove('on');
   $('#seed').textContent=seed.toString(16).toUpperCase().padStart(6,'0').slice(-6);
   for(const k in cards){cards[k].cell=-1;cards[k].until=0;}
   fitCamera();staticKey='';
@@ -649,6 +712,7 @@ function startGame(){
   log('3 FACTIONS DETECTED IN THEATRE',0,true);
   cardShow('L',G.caps[0],7);cardShow('T',G.caps[1],7);cardShow('R',G.caps[2],7);
   sfx('alarm');
+  if(matchMedia('(pointer:coarse)').matches&&innerHeight>innerWidth)setTimeout(()=>toast('↻ 横屏体验更好 · 双指可缩放','#9fe8ff'),600);
 }
 const cellsOf=f=>G.land.filter(c=>c.owner===f);
 const desig=c=>`${FAC[c.owner].key}_${roman(c.num)}_${c.unit}_${c.size}`;
@@ -938,7 +1002,8 @@ function resize(){
 }
 function fitCamera(){
   if(!G)return;
-  const b=G.bbox,vw=innerWidth,vh=innerHeight,pt=70,pb=70,ph=30;
+  const small=innerWidth<900||innerHeight<520;
+  const b=G.bbox,vw=innerWidth,vh=innerHeight,pt=small?40:70,pb=small?48:70,ph=small?6:30;
   const bw=b.x1-b.x0,bh=b.y1-b.y0;
   cam.s=cam.fit=Math.min((vw-2*ph)/bw,(vh-pt-pb)/bh);
   cam.x=vw/2-(b.x0+bw/2)*cam.s;
@@ -1425,23 +1490,43 @@ function clickCell(c,shift){
   if(c.owner===PLAYER){select(c===G.sel?null:c);return;}
   cardShow('R',c.id,5);sfx('select');
 }
-let P=null;
+let P=null,pinch=null,tipHide=0;
+const PT=new Map();                       // active pointers (for two-finger pinch)
+const zoomMax=()=>Math.max(cam.fit*4,1.4);
+function pinchStart(){
+  const[a,b]=[...PT.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,[wx,wy]=s2w(mx,my);
+  pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,s:cam.s,wx,wy};
+  P=null;if(G)G.drag=null;$('#tip').style.display='none';
+}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{
   if(!G)return;
+  PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PT.size>=2){pinchStart();return;}
+  if(pinch)return;
   const c=cellAt(e.clientX,e.clientY);
   if(e.button===2){if(G.state==='play'){if(G.sel&&c&&c!==G.sel)playerOrder(G.sel,c);else select(null);}return;}
   if(e.button!==0)return;
-  P={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,cell:c,moved:false,
+  P={id:e.pointerId,touch:e.pointerType!=='mouse',x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,cell:c,moved:false,
      mode:c&&c.owner===PLAYER&&G.state==='play'?'drag':'pan'};
-  cv.setPointerCapture(e.pointerId);
+  try{cv.setPointerCapture(e.pointerId);}catch(_){}
 });
 cv.addEventListener('pointermove',e=>{
   if(!G)return;
+  if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){
+    if(PT.size>=2){
+      const[a,b]=[...PT.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      cam.s=clamp(pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d,cam.fit*.75,zoomMax());
+      cam.x=mx-pinch.wx*cam.s;cam.y=my-pinch.wy*cam.s;
+    }
+    return;
+  }
+  if(P&&P.id!==e.pointerId)return;
   G.mouse={x:e.clientX,y:e.clientY};
   const c=cellAt(e.clientX,e.clientY);G.hover=c;
   if(P){
-    if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>6){
+    if(!P.moved&&Math.hypot(e.clientX-P.x,e.clientY-P.y)>(P.touch?10:6)){
       P.moved=true;if(P.mode==='drag')G.drag={src:P.cell,over:null};
     }
     if(P.moved){
@@ -1454,7 +1539,7 @@ cv.addEventListener('pointermove',e=>{
   // tooltip only after the cursor rests, and never while aiming (the aim line already says it all)
   $('#tip').style.display='none';clearTimeout(tipTimer);
   const aiming=G.drag||(G.sel&&c&&c!==G.sel);
-  if(c&&!aiming){const x=e.clientX,y=e.clientY;tipTimer=setTimeout(()=>{if(G.hover===c&&!P)updateTip(c,x,y);},450);}
+  if(c&&!aiming&&e.pointerType==='mouse'){const x=e.clientX,y=e.clientY;tipTimer=setTimeout(()=>{if(G.hover===c&&!P)updateTip(c,x,y);},450);}
   // fade the log / hint text when the cursor goes under them
   for(const el of[$('#hud-tl'),$('.hint')]){
     const r=el.getBoundingClientRect();
@@ -1463,21 +1548,35 @@ cv.addEventListener('pointermove',e=>{
 });
 let tipTimer=0;
 const endPtr=e=>{
-  if(!P)return;
-  const c=cellAt(e.clientX,e.clientY);
-  if(!P.moved)clickCell(c,e.shiftKey);
+  PT.delete(e.pointerId);
+  if(pinch){if(!PT.size)pinch=null;return;}
+  if(!P||P.id!==e.pointerId)return;
+  const c=cellAt(e.clientX,e.clientY),shift=e.shiftKey||!!G.moveMode,touch=P.touch;
+  if(!P.moved){
+    const ordering=G.state==='play'&&G.sel&&c&&c!==G.sel&&(c.owner!==PLAYER||shift);
+    clickCell(c,shift);
+    // touch has no hover: a tap that is not an order shows the sector info for a moment
+    if(touch&&c&&!ordering&&G.state==='play'){
+      updateTip(c,e.clientX,e.clientY);clearTimeout(tipHide);tipHide=setTimeout(()=>$('#tip').style.display='none',2200);
+    }
+  }
   else if(P.mode==='drag'&&c&&c!==P.cell){playerOrder(P.cell,c);select(P.cell);}
   P=null;G.drag=null;cv.className='';
+  if(touch)G.hover=null;
 };
 cv.addEventListener('pointerup',endPtr);
-cv.addEventListener('pointercancel',()=>{P=null;if(G)G.drag=null;});
-cv.addEventListener('pointerleave',()=>{if(G&&!P)G.hover=null;$('#tip').style.display='none';});
+cv.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);if(!PT.size)pinch=null;P=null;if(G)G.drag=null;});
+cv.addEventListener('pointerleave',e=>{if(G&&!P)G.hover=null;if(e.pointerType==='mouse')$('#tip').style.display='none';});
 cv.addEventListener('wheel',e=>{
   e.preventDefault();if(!G)return;
   const[wx,wy]=s2w(e.clientX,e.clientY);
-  cam.s=clamp(cam.s*Math.exp(-e.deltaY*.0015),cam.fit*.75,cam.fit*4);
+  cam.s=clamp(cam.s*Math.exp(-e.deltaY*.0015),cam.fit*.75,zoomMax());
   cam.x=e.clientX-wx*cam.s;cam.y=e.clientY-wy*cam.s;
 },{passive:false});
+function toggleMove(){
+  if(!G)return;G.moveMode=!G.moveMode;$('#b-move').classList.toggle('on',G.moveMode);
+  if(G.state==='play')toast(G.moveMode?'⇄ 调兵：点出发区域，再点己方目标':'⚔ 进攻模式',G.moveMode?'#9fe8ff':'#5cf2a6');
+}
 function setRatio(r){
   G.ratio=r;
   document.querySelectorAll('.ratio button[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===r));
@@ -1503,6 +1602,7 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(G&&e.key==='Shift')G.shift=false;});
 addEventListener('resize',resize);
 document.querySelectorAll('.ratio button[data-r]').forEach(b=>b.onclick=()=>setRatio(+b.dataset.r));
+$('#b-move').onclick=toggleMove;
 document.querySelectorAll('.diff button').forEach(b=>b.onclick=()=>{
   G.diff=b.dataset.d;document.querySelectorAll('.diff button').forEach(x=>x.classList.toggle('on',x===b));});
 $('#b-pause').onclick=togglePause;
